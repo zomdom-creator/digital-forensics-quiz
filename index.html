@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التحقيق الجنائي الرقمي - اختبار تفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-1: #0a0e27;
+  --bg-2: #131838;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.1);
+  --primary: #6366f1;
+  --primary-glow: #818cf8;
+  --secondary: #ec4899;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text: #f1f5f9;
+  --text-dim: #94a3b8;
+  --accent: #06b6d4;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg-1);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Animated background */
+.bg-animation {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+.bg-animation::before, .bg-animation::after {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.3;
+  animation: float 20s infinite ease-in-out;
+}
+.bg-animation::before {
+  background: var(--primary);
+  top: -200px;
+  left: -200px;
+}
+.bg-animation::after {
+  background: var(--secondary);
+  bottom: -200px;
+  right: -200px;
+  animation-delay: -10s;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(100px, -100px) scale(1.1); }
+  66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Header */
+header {
+  background: rgba(10, 14, 39, 0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 1.2rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 900;
+  font-size: 1.5rem;
+}
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+.header-stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stat-pill strong { color: var(--primary-glow); font-size: 1rem; }
+
+/* Container */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* Mode Tabs */
+.mode-tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.5rem;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.mode-tab {
+  flex: 1;
+  min-width: 140px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 0.9rem 1.2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.mode-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.mode-tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+/* Section */
+.section { display: none; animation: fadeIn 0.5s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero / Home */
+.hero {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-glow), var(--secondary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+.hero p {
+  font-size: 1.2rem;
+  color: var(--text-dim);
+  max-width: 700px;
+  margin: 0 auto 2.5rem;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.8rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: -1;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+}
+.feature-icon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  margin-bottom: 1rem;
+}
+.feature-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+.feature-card p {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* Section Cards Grid (Quiz section selector) */
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.5rem;
+}
+.section-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.section-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(236,72,153,0.15));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.section-card:hover { transform: translateY(-3px); border-color: var(--primary-glow); }
+.section-card:hover::after { opacity: 1; }
+.section-card .num {
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-glow), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.section-card h4 {
+  font-size: 1.1rem;
+  margin: 0.6rem 0 0.3rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+}
+.section-card .count {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Quiz UI */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.7rem 1.4rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn:hover { background: rgba(255,255,255,0.1); border-color: var(--primary); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(99, 102, 241, 0.4); }
+
+.progress-wrap {
+  background: var(--bg-card);
+  border-radius: 100px;
+  height: 10px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+  width: 0%;
+  transition: width 0.5s ease;
+  border-radius: 100px;
+}
+
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.question-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.question-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  direction: ltr;
+  text-align: left;
+}
+.question-text[data-lang="ar"] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.option {
+  background: rgba(255,255,255,0.03);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  color: var(--text);
+  text-align: left;
+  direction: ltr;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  line-height: 1.5;
+}
+.option .letter {
+  width: 32px;
+  height: 32px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  transition: all 0.25s;
+}
+.option:hover {
+  border-color: var(--primary-glow);
+  background: rgba(99,102,241,0.08);
+}
+.option:hover .letter { background: var(--primary); border-color: var(--primary); }
+.option.correct {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+}
+.option.correct .letter { background: var(--success); border-color: var(--success); color: white; }
+.option.wrong {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.12);
+}
+.option.wrong .letter { background: var(--danger); border-color: var(--danger); color: white; }
+.option.disabled { cursor: default; }
+.option.disabled:hover { transform: none; }
+
+.explanation {
+  margin-top: 1.2rem;
+  padding: 1rem 1.2rem;
+  background: rgba(99,102,241,0.08);
+  border-right: 3px solid var(--primary);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+  display: none;
+}
+.explanation.show { display: block; animation: fadeIn 0.4s; }
+.explanation strong { color: var(--primary-glow); }
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* Results */
+.results {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.results-circle {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 2rem;
+  position: relative;
+}
+.results-circle svg { transform: rotate(-90deg); }
+.results-circle .bg-circle { stroke: var(--border); }
+.results-circle .progress-circle {
+  stroke: url(#gradient);
+  transition: stroke-dashoffset 1.5s ease;
+}
+.results-circle .percent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-glow), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+.results-summary {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+.summary-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.2rem 1.8rem;
+  min-width: 120px;
+}
+.summary-box .num {
+  font-size: 2rem;
+  font-weight: 900;
+  display: block;
+}
+.summary-box .label {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.summary-box.correct .num { color: var(--success); }
+.summary-box.wrong .num { color: var(--danger); }
+
+/* Flashcards */
+.flashcard-container {
+  max-width: 700px;
+  margin: 2rem auto;
+  perspective: 1500px;
+}
+.flashcard {
+  width: 100%;
+  height: 400px;
+  position: relative;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  backface-visibility: hidden;
+  border: 1px solid var(--border);
+}
+.flashcard-front {
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(236,72,153,0.15));
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(16,185,129,0.15));
+}
+.flashcard-icon {
+  font-size: 3rem;
+  margin-bottom: 1.2rem;
+}
+.flashcard-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+.flashcard-body {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--text);
+  max-width: 90%;
+}
+.flashcard-hint {
+  position: absolute;
+  bottom: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.flashcard-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.flashcard-counter {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.2rem;
+  border-radius: 100px;
+  font-weight: 600;
+}
+
+/* Concept Map */
+.concept-map {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-top: 1rem;
+}
+.concept-cluster {
+  margin-bottom: 2.5rem;
+}
+.concept-cluster-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid var(--border);
+}
+.concept-cluster-title .ico {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+.concept-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+.concept-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.concept-item:hover {
+  background: rgba(99,102,241,0.1);
+  border-color: var(--primary-glow);
+  transform: translateY(-2px);
+}
+.concept-item strong {
+  color: var(--primary-glow);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.95rem;
+}
+.concept-item .arabic {
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  direction: rtl;
+}
+
+/* Browse */
+.browse-filters {
+  display: flex;
+  gap: 0.7rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.filter-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: all 0.25s;
+}
+.filter-pill:hover { color: var(--text); }
+.filter-pill.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border-color: transparent;
+}
+
+.browse-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.3rem 1.5rem;
+  margin-bottom: 0.8rem;
+}
+.browse-item .q-num {
+  display: inline-block;
+  background: rgba(99,102,241,0.2);
+  color: var(--primary-glow);
+  padding: 0.2rem 0.7rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 0.6rem;
+}
+.browse-item .q-text {
+  font-family: 'Inter', sans-serif;
+  direction: ltr;
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 0.8rem;
+}
+.browse-item .a-text {
+  font-family: 'Inter', sans-serif;
+  direction: ltr;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  background: rgba(16,185,129,0.1);
+  border-right: 3px solid var(--success);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #6ee7b7;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 1000;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  .hero p { font-size: 1rem; }
+  .container { padding: 1rem; }
+  .question-card { padding: 1.5rem; }
+  .question-text { font-size: 1.05rem; }
+  .header-inner { gap: 0.5rem; }
+  .logo { font-size: 1.1rem; }
+  .stat-pill { padding: 0.4rem 0.8rem; font-size: 0.75rem; }
+  .flashcard { height: 350px; }
+  .flashcard-title { font-size: 1.3rem; }
+}
+
+/* Section Header */
+.section-header {
+  margin-bottom: 1.5rem;
+}
+.section-header h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+.section-header p {
+  color: var(--text-dim);
+}
+
+/* Empty state */
+.back-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  transition: all 0.25s;
+}
+.back-btn:hover { color: var(--text); border-color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="bg-animation"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div>
+        التحقيق الجنائي الرقمي
+        <div style="font-size:0.7rem;color:var(--text-dim);font-weight:400;">Digital Forensics Interactive</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">📚 <strong id="totalQs">0</strong> سؤال</div>
+      <div class="stat-pill">✅ <strong id="answeredCount">0</strong> محلول</div>
+      <div class="stat-pill">🎯 <strong id="accuracyPct">0%</strong> دقة</div>
+      <button class="btn" onclick="resetStats()" style="padding:0.4rem 0.9rem;font-size:0.8rem">🔄 تصفير</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('home')">🏠 الرئيسية</button>
+    <button class="mode-tab" onclick="switchMode('quiz')">📝 اختبار</button>
+    <button class="mode-tab" onclick="switchMode('flashcards')">🎴 بطاقات تعليمية</button>
+    <button class="mode-tab" onclick="switchMode('concepts')">🧠 خريطة المفاهيم</button>
+    <button class="mode-tab" onclick="switchMode('browse')">📖 تصفح الكل</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="section active" id="section-home">
+    <div class="hero">
+      <h1>اختبر معلوماتك في التحقيق الجنائي الرقمي</h1>
+      <p>منصة تفاعلية شاملة تضم أكثر من 200 سؤال من تجميع المادة، بطاقات تعليمية، خريطة مفاهيم، ونظام تتبع تقدمك في المذاكرة</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card" onclick="switchMode('quiz')">
+        <div class="feature-icon">📝</div>
+        <h3>اختبار تفاعلي</h3>
+        <p>اختبر نفسك بأسئلة مقسمة حسب الفصل أو بشكل عشوائي، مع تصحيح فوري وشرح بعد كل سؤال</p>
+      </div>
+      <div class="feature-card" onclick="switchMode('flashcards')">
+        <div class="feature-icon">🎴</div>
+        <h3>بطاقات تعليمية</h3>
+        <p>تعلم المفاهيم الأساسية بطريقة سريعة عن طريق بطاقات قابلة للقلب تربط بين المصطلح وشرحه</p>
+      </div>
+      <div class="feature-card" onclick="switchMode('concepts')">
+        <div class="feature-icon">🧠</div>
+        <h3>خريطة المفاهيم</h3>
+        <p>اطّلع على المفاهيم منظمة في مجموعات مترابطة لتسهيل ربطها وتذكرها بسرعة</p>
+      </div>
+      <div class="feature-card" onclick="switchMode('browse')">
+        <div class="feature-icon">📖</div>
+        <h3>تصفح الأسئلة</h3>
+        <p>اقرأ جميع الأسئلة مع إجاباتها الصحيحة للمراجعة قبل الاختبار النهائي</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>ابدأ من قسم محدد</h2>
+      <p>اختر مجموعة الأسئلة التي تريد البدء بها</p>
+    </div>
+    <div class="section-grid" id="sectionGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="section" id="section-quiz">
+    <div id="quizSelector">
+      <div class="section-header">
+        <h2>📝 اختر نوع الاختبار</h2>
+        <p>قسم الأسئلة حسب الفصل أو ابدأ اختبار سريع عشوائي</p>
+      </div>
+      <div class="section-grid" id="quizSectionGrid"></div>
+    </div>
+
+    <div id="quizRunning" style="display:none">
+      <button class="back-btn" onclick="exitQuiz()">→ خروج للقائمة</button>
+      <div class="quiz-header">
+        <div id="quizTitle" style="font-weight:700;font-size:1.1rem"></div>
+        <div id="quizCounter" style="color:var(--text-dim)"></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="quizProgress"></div></div>
+      <div id="quizQuestion"></div>
+      <div class="nav-buttons">
+        <button class="btn" id="prevBtn" onclick="prevQuestion()">→ السابق</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">التالي ←</button>
+      </div>
+    </div>
+
+    <div id="quizResults" style="display:none"></div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div class="section" id="section-flashcards">
+    <div class="section-header">
+      <h2>🎴 البطاقات التعليمية</h2>
+      <p>اضغط على البطاقة لقلبها وعرض الشرح. استخدم الأسهم للتنقل.</p>
+    </div>
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-side flashcard-front">
+          <div class="flashcard-icon" id="fcIcon">🔐</div>
+          <div class="flashcard-title" id="fcTitle"></div>
+          <div class="flashcard-hint">اضغط للقلب 👆</div>
+        </div>
+        <div class="flashcard-side flashcard-back">
+          <div class="flashcard-title" style="font-size:1.3rem;margin-bottom:0.8rem" id="fcBackTitle"></div>
+          <div class="flashcard-body" id="fcBody"></div>
+          <div class="flashcard-hint">اضغط للعودة 👆</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-controls">
+      <button class="btn" onclick="prevCard()">→ السابق</button>
+      <div class="flashcard-counter" id="fcCounter">1 / 30</div>
+      <button class="btn btn-primary" onclick="nextCard()">التالي ←</button>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn" onclick="shuffleCards()">🔀 خلط البطاقات</button>
+    </div>
+  </div>
+
+  <!-- CONCEPTS -->
+  <div class="section" id="section-concepts">
+    <div class="section-header">
+      <h2>🧠 خريطة المفاهيم الرئيسية</h2>
+      <p>المفاهيم منظمة في مجموعات مترابطة - الهدف ربط المعلومات مع بعضها</p>
+    </div>
+    <div class="concept-map" id="conceptMap"></div>
+  </div>
+
+  <!-- BROWSE -->
+  <div class="section" id="section-browse">
+    <div class="section-header">
+      <h2>📖 تصفح جميع الأسئلة</h2>
+      <p>كل الأسئلة مع الإجابات الصحيحة - مناسب للمراجعة السريعة</p>
+    </div>
+    <div class="browse-filters" id="browseFilters"></div>
+    <div id="browseList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">تم الحفظ</div>
+
+<svg width="0" height="0">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
